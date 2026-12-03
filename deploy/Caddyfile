@@ -1,0 +1,18 @@
+{
+	default_sni {$TODO_PUBLIC_HOST}
+}
+
+{$TODO_PUBLIC_HOST} {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory {
+			profile shortlived
+		}
+	}
+	redir /336497 /336497/ 308
+	handle_path /336497/* {
+		reverse_proxy app:3000
+	}
+	handle {
+		respond 404
+	}
+}

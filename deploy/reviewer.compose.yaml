@@ -1,0 +1,40 @@
+name: moodle-todo-reviewer
+
+services:
+  reviewer:
+    build: ./reviewer
+    init: true
+    read_only: true
+    restart: unless-stopped
+    environment:
+      TODO_PUBLIC_HOST: ${TODO_PUBLIC_HOST:?Set TODO_PUBLIC_HOST}
+    ports:
+      - "208.123.185.179:8443:5432"
+    networks: [access, database]
+    tmpfs:
+      - /run/reviewer-db:mode=0700
+    volumes:
+      - type: bind
+        source: ../.reviewer/userlist.txt
+        target: /run/reviewer-userlist.txt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: certificates
+        target: /cert-source
+        read_only: true
+        volume:
+          nocopy: true
+          subpath: caddy/certificates/acme-v02.api.letsencrypt.org-directory/${TODO_PUBLIC_HOST:?Set TODO_PUBLIC_HOST}
+
+networks:
+  access:
+  database:
+    external: true
+    name: moodle-todo-postgres_database
+
+volumes:
+  certificates:
+    external: true
+    name: moodle-todo-postgres_proxy-data

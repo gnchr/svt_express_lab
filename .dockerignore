@@ -1,0 +1,5 @@
+.env*
+.git
+.reviewer
+node_modules
+*.log

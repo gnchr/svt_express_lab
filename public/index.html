@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d22">
+  <title>Список дел</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✓</span>Список дел</a>
+      <div id="profile" class="profile" hidden>
+        <div class="identity"><strong id="author-name"></strong><span id="author-login"></span></div>
+        <button id="sign-out" class="button-on-dark" type="button">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="sign-in" class="sign-in card" aria-labelledby="sign-in-title">
+      <div class="sign-in-start">
+        <h1 id="sign-in-title">Вход в список дел</h1>
+        <p>Введите токен доступа к приложению.</p>
+      </div>
+      <form id="sign-in-form">
+        <label for="token">Токен доступа</label>
+        <input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="Введите токен">
+        <p id="sign-in-error" class="message error" role="alert" hidden></p>
+        <button class="primary" type="submit">Войти</button>
+      </form>
+    </section>
+
+    <section id="workspace" aria-labelledby="tasks-title" hidden>
+      <div class="heading">
+        <div>
+          <h1 id="tasks-title" tabindex="-1">Мои дела</h1>
+          <p>Текущий список <code id="active-run"></code></p>
+        </div>
+        <button id="refresh" type="button">Обновить</button>
+      </div>
+
+      <form id="run-form" class="card field-row">
+        <div>
+          <label for="run-id">Идентификатор списка</label>
+          <input id="run-id" type="text" value="manual" required maxlength="64" pattern="[A-Za-z0-9_\-]{1,64}" aria-describedby="run-hint" spellcheck="false">
+          <small id="run-hint">Латинские буквы, цифры, дефис или подчёркивание</small>
+        </div>
+        <button type="submit">Открыть список</button>
+      </form>
+
+      <form id="add-form" class="field-row add-form">
+        <div>
+          <label for="new-title">Новое дело</label>
+          <input id="new-title" type="text" required placeholder="Что нужно сделать?" autocomplete="off">
+        </div>
+        <button class="primary" type="submit">Добавить</button>
+      </form>
+
+      <p id="task-error" class="message error" role="alert" hidden></p>
+      <p id="task-summary" class="task-summary" role="status" hidden></p>
+      <ul id="task-list" class="task-list" aria-label="Дела"></ul>
+      <div id="empty" class="empty card" hidden>
+        <div class="empty-icon" aria-hidden="true">✓</div>
+        <p>В этом списке пока нет дел</p>
+      </div>
+    </section>
+  </main>
+
+  <template id="task-template">
+    <li class="task card">
+      <div class="task-main">
+        <label class="task-label"><input class="done" type="checkbox"><span class="task-title"></span></label>
+        <div class="task-actions">
+          <button class="edit" type="button">Переименовать</button>
+          <button class="delete" type="button">Удалить</button>
+        </div>
+      </div>
+      <form class="edit-form field-row" hidden>
+        <label>Название дела <input name="title" type="text" required></label>
+        <div class="task-actions">
+          <button class="primary" type="submit">Сохранить</button>
+          <button class="cancel" type="button">Отмена</button>
+        </div>
+      </form>
+    </li>
+  </template>
+</body>
+</html>

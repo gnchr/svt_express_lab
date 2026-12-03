@@ -1,0 +1,63 @@
+name: moodle-todo-postgres
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: todo
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      TODO_DB_PASSWORD: ${TODO_DB_PASSWORD:?Set TODO_DB_PASSWORD}
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, todo]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [database]
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db-bootstrap.sql:/docker-entrypoint-initdb.d/db-bootstrap.sql:ro
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_URL: postgresql://todo_app:${TODO_DB_PASSWORD:?Set TODO_DB_PASSWORD}@db:5432/todo
+      MOODLE_LOGIN: ${MOODLE_LOGIN:?Set MOODLE_LOGIN}
+      MOODLE_FULL_NAME: ${MOODLE_FULL_NAME:?Set MOODLE_FULL_NAME}
+      API_TOKEN: ${API_TOKEN:?Set API_TOKEN}
+    networks: [web, database]
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      TODO_PUBLIC_HOST: ${TODO_PUBLIC_HOST:?Set TODO_PUBLIC_HOST}
+    networks: [web]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+
+networks:
+  web:
+  database:
+    internal: true
+
+volumes:
+  db-data:
+  proxy-data:
+  proxy-config:
